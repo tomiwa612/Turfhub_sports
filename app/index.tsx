@@ -1,25 +1,23 @@
+import { InputField } from "@/components/inputfield";
+import { PositionCard } from "@/components/positionCard";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
   TouchableOpacity,
+  View,
 } from "react-native";
-import { useEffect, useState } from "react";
 import Animated, {
   FadeInDown,
   FadeInUp,
   SlideInRight,
 } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { InputField } from "@/components/inputfield";
-import { PositionCard } from "@/components/positionCard";
 
 const positions = [
   { label: "Goalkeeper", icon: "hand-left-outline", short: "GK" },
@@ -32,6 +30,18 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [position, setPosition] = useState("");
+
+  const [touched, setTouched] = useState({
+    name: false,
+    email: false,
+    position: false,
+  });
+
+  const [errors, setErrors] = useState({
+    name: "",
+    email: "",
+    position: "",
+  });
 
   useEffect(() => {
     const load = async () => {
@@ -46,18 +56,39 @@ export default function Register() {
     load();
   }, []);
 
-  const isValid = name && email && position;
+  // ✅ Validation function
+  const validate = () => {
+    const newErrors = {
+      name: "",
+      email: "",
+      position: "",
+    };
+
+    if (!name.trim()) {
+      newErrors.name = "Name is required";
+    }
+
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Enter a valid email";
+    }
+
+    if (!position) {
+      newErrors.position = "Select a position";
+    }
+
+    setErrors(newErrors);
+
+    return !newErrors.name && !newErrors.email && !newErrors.position;
+  };
+
+  const isValid =
+    name.trim() && /\S+@\S+\.\S+/.test(email) && position;
 
   const handleSubmit = async () => {
-    if (!isValid) {
-      alert("Please fill all fields");
-      return;
-    }
-
-    if (!email.includes("@")) {
-      alert("Enter a valid email");
-      return;
-    }
+    const valid = validate();
+    if (!valid) return;
 
     await AsyncStorage.setItem(
       "player",
@@ -81,10 +112,7 @@ export default function Register() {
           TurfHub
         </Animated.Text>
 
-        <Animated.Text
-          entering={FadeInUp.duration(600)}
-          style={styles.title}
-        >
+        <Animated.Text entering={FadeInUp.duration(600)} style={styles.title}>
           Player Registration
         </Animated.Text>
 
@@ -113,22 +141,30 @@ export default function Register() {
 
             {/* NAME */}
             <Animated.View entering={SlideInRight.duration(400)}>
-            <InputField
+              <InputField
                 icon="person-outline"
                 placeholder="Full Name"
                 value={name}
                 onChangeText={setName}
+                onBlur={() =>
+                  setTouched((prev) => ({ ...prev, name: true }))
+                }
+                error={touched.name ? errors.name : ""}
               />
             </Animated.View>
 
             {/* EMAIL */}
             <Animated.View entering={SlideInRight.duration(500)}>
-            <InputField
+              <InputField
                 icon="mail-outline"
                 placeholder="Email Address"
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
+                onBlur={() =>
+                  setTouched((prev) => ({ ...prev, email: true }))
+                }
+                error={touched.email ? errors.email : ""}
               />
             </Animated.View>
 
@@ -137,14 +173,27 @@ export default function Register() {
 
             <View style={styles.grid}>
               {positions.map((item) => (
-                 <PositionCard
-                 key={item.label}
-                 item={item}
-                 active={position === item.label}
-                 onPress={() => setPosition(item.label)}
-               />
+                <PositionCard
+                  key={item.label}
+                  item={item}
+                  active={position === item.label}
+                  onPress={() => {
+                    setPosition(item.label);
+                    setTouched((prev) => ({
+                      ...prev,
+                      position: true,
+                    }));
+                  }}
+                />
               ))}
             </View>
+
+            {/* POSITION ERROR */}
+            {touched.position && errors.position ? (
+              <Text style={styles.errorText}>
+                {errors.position}
+              </Text>
+            ) : null}
 
             {/* BUTTON */}
             <TouchableOpacity
@@ -227,7 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     margin: 16,
     padding: 18,
-    paddingTop:40,
+    paddingTop: 40,
     borderRadius: 16,
     elevation: 4,
   },
@@ -235,22 +284,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontWeight: "800",
     marginBottom: 16,
-    fontSize:24
-  },
-
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 12,
-  },
-
-  input: {
-    flex: 1,
+    fontSize: 24,
   },
 
   label: {
@@ -263,32 +297,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
-  },
-
-  positionCard: {
-    width: "48%",
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    padding: 14,
-    alignItems: "center",
-    gap: 6,
-  },
-
-  activeCard: {
-    borderColor: "#00A86B",
-    backgroundColor: "#e6f7f1",
-  },
-
-  positionText: {
-    fontSize: 13,
-    fontWeight: "500",
-  },
-
-  short: {
-    fontSize: 11,
-    color: "#888",
-    fontWeight: "600",
   },
 
   button: {
@@ -309,5 +317,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 12,
     color: "#888",
+  },
+
+  errorText: {
+    color: "red",
+    fontSize: 12,
+    marginTop: 6,
   },
 });
