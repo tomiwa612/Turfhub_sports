@@ -1,50 +1,95 @@
-# Welcome to your Expo app 👋
+# TurfHub — Player Registration App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A clean and modern React Native (Expo) mobile app that allows players to register for TurfHub football sessions.
 
-## Get started
+---
 
-1. Install dependencies
+## Screens
 
-   ```bash
-   npm install
-   ```
+| Registration                                           | Confirmation                                    |
+| ------------------------------------------------------ | ----------------------------------------------- |
+| Animated form with input fields and position selection | Success screen showing submitted player details |
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## Features
 
-In the output, you'll find options to open the app in a
+* **Player Registration** — Collect name, email, and preferred playing position (Goalkeeper, Defender, Midfielder, Forward)
+* **Form Validation** — Required fields and basic email validation
+* **Local Persistence** — Data saved using AsyncStorage and pre-filled on return
+* **Confirmation Screen** — Displays submitted details with option to edit
+* **Modern UI/UX** — Gradient headers, clean layout, and smooth animations
+* **Reusable Components** — InputField and PositionCard for better structure and maintainability
+* **Graceful Fallback** — Handles unknown routes with a custom Not Found screen
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Tech Stack
 
-## Get a fresh project
+| Tool                    | Purpose                                    |
+| ----------------------- | ------------------------------------------ |
+| Expo                    | React Native framework                     |
+| Expo Router             | File-based navigation                      |
+| React Hooks             | State management (`useState`, `useEffect`) |
+| AsyncStorage            | Local data persistence                     |
+| React Native Reanimated | Animations                                 |
+| Expo Vector Icons       | Icons                                      |
 
-When you're ready, run:
+---
 
-```bash
-npm run reset-project
+## Project Structure
+
+```
+app/
+  index.tsx            # Registration screen
+  confirmation.tsx     # Confirmation screen
+  +not-found.tsx       # Fallback for unknown routes
+
+components/
+  InputField.tsx       # Reusable input component
+  PositionCard.tsx     # Position selection card
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## Getting Started
 
-To learn more about developing your project with Expo, look at the following resources:
+### Install dependencies
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm install
+```
 
-## Join the community
+### Start the app
 
-Join our community of developers creating universal apps.
+```bash
+npx expo start
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## AI Assistance
+
+ChatGPT was used to help refine the README and improve documentation clarity.
+---
+
+## Key Decisions
+
+* Used **React state (`useState`)** instead of external libraries to keep the app simple
+* Built reusable components to improve readability and reduce duplication
+* Focused on clean UI and smooth user experience
+
+---
+
+## Future Improvements
+
+* Stronger form validation
+* Backend integration
+* Improved accessibility
+* More advanced animations
+
+---
+
+## License
+
+MIT
